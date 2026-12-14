@@ -1,11 +1,11 @@
-# Chinese compatibility build (v1.02-zh2)
+# Chinese compatibility build (v1.03-zh1)
 
-Based on upstream `v1.02`, commit `95ae2f16efc09c82f405f04383a27d98c2fa804a`.
+Based on upstream `v1.03`, commit `7e69609f3a063fbe24c41d6aa560f14ede578746`.
 Windows build and packaging instructions: [MAINTENANCE_ZH.md](MAINTENANCE_ZH.md).
 
 ## Font and resource paths
 
-Upstream now supplies `lang/` precedence and native PNG fonts. This branch keeps
+Upstream supplies `lang/` precedence and native PNG fonts. This branch keeps
 that implementation, including the larger 44 x 64 glyph cache and the new
 launcher, options, rendering, audio and thread behavior.
 
@@ -20,7 +20,7 @@ notifications at the game's text-parser boundary. The original parser handles
 the byte encoding, centering controls and glyph IDs. Missing/invalid resources
 retain the original strings; slot 0 gets a valid English source pause table.
 
-The previous `rt_path` e-to-j alias in zh1 did not implement this feature: the
+The previous `rt_path` e-to-j alias in v1.02-zh1 did not implement this feature: the
 unpatched executable never requested these resource files. It has been removed.
 The resource format is documented by EE's
 [Patches/Langs.cpp](https://github.com/elishacloud/Silent-Hill-2-Enhancements/blob/master/Patches/Langs.cpp).
@@ -47,7 +47,7 @@ tracked in this repository.
 
 ## Validation
 
-The v1.02-zh2 NRO builds with the pinned devkitPro image used by
+The v1.03-zh1 NRO builds with the pinned devkitPro image used by
 `tools/build_zh.ps1`. Full generation reports no failed functions; unresolved
 targets are reported by the upstream generator and remain a runtime limitation.
 
@@ -81,5 +81,5 @@ Chinese ZIP. Generated code, test outputs, dependencies and game inputs are
 ignored by Git. The PNG checker removes its large pixel fixtures after success.
 
 Compilation and offline checks do not establish Switch compatibility. The
-v1.02-zh2 build still needs hardware testing, especially text, the new launcher,
+v1.03-zh1 build still needs hardware testing, especially text, the launcher,
 controls, saves and dialogue audio.

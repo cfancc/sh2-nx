@@ -53,13 +53,13 @@ docker pull devkitpro/devkita64@sha256:1fc388c3a0d34bd2045a6dadcb1020e069d5f876a
 
 ## 跟进新版本源码
 
-当前适配基于上游 `v1.02`，基线提交为 `95ae2f16efc09c82f405f04383a27d98c2fa804a`，分支为 `chinese-v1.02`。此前的 `chinese-v1.00` 保留在 Git 历史中。
+当前适配基于上游 `v1.03`，基线提交为 `7e69609f3a063fbe24c41d6aa560f14ede578746`，分支为 `chinese-v1.03`。保留此前的中文分支。
 
 v1.02 已有上游 PNG 高清字库和 lang 优先路径。当前先运行上游 PNG 字体初始化，只有 PNG 未能加载时才初始化旧 TGA 后备；两套绘制逻辑不能同时生效。1.02-zh2 新增实际的 EE 菜单资源加载和文字替换；之前仅做路径映射并不会触发资源读取，现已移除该映射。中文包的 `_j.mes` 与 `r_menu_j.res` 均保持原名，语言槽为 0。
 
 1. 确认当前工作已提交，运行 `git fetch upstream --tags`，查明新 NRO 对应的实际标签或提交。
 2. 从当前中文分支创建新分支，再合并新版本对应的上游标签/提交；先不提交合并，审查冲突和适配行为。保留原分支作为 Git 内的基线，不需要另存历史源码目录。
-3. 用 `git diff v1.02..chinese-v1.02 -- src tools CMakeLists.txt` 查看当前的最终适配差异。不要复制整个旧 src 覆盖上游新源码；如果上游已经实现某项功能，保留上游行为并审查旧补丁是否仍需要。迁移合并历史时不能机械地 cherry-pick 所有旧提交。
+3. 用 `git diff v1.03..chinese-v1.03 -- src tools CMakeLists.txt` 查看当前的最终适配差异。不要复制整个旧 src 覆盖上游新源码；如果上游已经实现某项功能，保留上游行为并审查旧补丁是否仍需要。迁移合并历史时不能机械地 cherry-pick 所有旧提交。
 4. 更新 CMakeLists.txt 的本地版本号，例如新版本后追加 `-zh1`，以便与官方 NRO 区分。打包器要求这个标记；标记只用于识别，不能证明运行时汉化正确。
 5. 核对下表中的适配点，完成构建和测试，再打包。
 
@@ -95,25 +95,25 @@ python .\tools\convert_ee_font.py '中文包\lang\font\font000.png' '中文包\l
 
 默认重新生成 PC 函数、运行资源路径和字体验证，再编译 Switch NRO。Windows 签出脚本即使是 CRLF，也会在 build/ 生成 LF 副本运行，不修改跟踪的原文件。产物为 `build/switch/sh2-nx.nro`。
 
-只有确认 exe、补丁和代码生成输入都没变化、生成结果仍有效时，才使用 `-SkipRegeneration`。迁移上游版本时使用完整构建。
+只有确认 exe、补丁和代码生成输入都没变化、生成结果仍有效时，才使用 `-SkipRegeneration`。迁移上游版本时使用完整构建。v1.03 调整了艾迪过场的函数识别。重新生成后，确认 sub_0059CC00 包含 loc_0059CCB6 和 loc_0059CCF3，且函数分发表能找到该入口。
 
 ## 精简打包
 
 先检查一个现有 NRO：
 
 ```powershell
-python .\tools\package_zh.py inspect '..\..\03_修复包\当前_v1.00\SH2_中文修复精简包_v1.00\switch\sh2-nx\sh2-nx.nro'
+python .\tools\package_zh.py inspect '..\..\03_修复包\自维护v1.02_简体中文整合包\switch\sh2-nx\sh2-nx.nro'
 ```
 
 打包时指定重新构建的 NRO 和完整中文 lang 目录。下面输出名是示例，实际更新时使用对应版本名：
 
 ```powershell
-python .\tools\package_zh.py pack --nro .\build\switch\sh2-nx.nro --lang '..\..\03_修复包\当前_v1.00\SH2_中文修复精简包_v1.00\switch\sh2-nx\lang' --output .\dist\SH2_中文修复精简包_新版本 --dry-run
+python .\tools\package_zh.py pack --nro .\build\switch\sh2-nx.nro --lang '..\..\03_修复包\自维护v1.02_简体中文整合包\switch\sh2-nx\lang' --output .\dist\SH2_中文修复精简包_新版本 --dry-run
 # 核对后移除 --dry-run 正式生成文件夹和 ZIP。
 ```
 
 默认包内只有 `switch/sh2-nx/sh2-nx.nro` 和 `lang/`，保留必需的 `fontwdata.bin`，不复制 keyconf.dat、settings.ini、sh2e.ini。需要附带语言槽设置时显式加 `--include-language-ini`，只会生成语言值 0 的 language.ini。
-v1.02-zh2 可直接用原中文包的 PNG 资源打包，无需附带 TGA。保留原包 `r_menu_j.res`，新 NRO 的菜单加载器会实际读取它。加 `--no-zip` 可只生成目录，不创建压缩包。正文 `_j.mes` 不改名，不复制成 `_e.mes`。原包中属于 PC EE 自身设置界面的文字不会让 Switch 移植版启动器变成中文。
+v1.03-zh1 可直接用原中文包的 PNG 资源打包，无需附带 TGA。保留原包 `r_menu_j.res`，新 NRO 的菜单加载器会实际读取它。加 `--no-zip` 可只生成目录，不创建压缩包。正文 `_j.mes` 不改名，不复制成 `_e.mes`。原包中属于 PC EE 自身设置界面的文字不会让 Switch 移植版启动器变成中文。
 输出路径已存在时会报错，不覆盖当前交付包。打包会检查 NRO 结构、TGA/PNG 尺寸及字宽，逐文件核对复制结果、ZIP CRC 和 SHA-256。尺寸/标记检查不能代替完整字体解码或实机测试。
 
 修改打包工具后可运行：`python -B -m unittest discover -s tests/local -p test_package_zh.py`。测试使用临时合成文件并自动清理。
